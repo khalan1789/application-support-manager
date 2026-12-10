@@ -1,0 +1,6 @@
+{
+  "name": "@asm/test-lock",
+  "private": true,
+  "type": "module",
+  "description": "Locks validated test files so they cannot be modified to make code pass (docs/RULES.md, rule 2)."
+}
