@@ -8,7 +8,8 @@ Outil personnel (accessible PC + mobile, partageable plus tard) pour une recherc
 2. pré-filtre gratuit sur les titres, puis qualification (champs + score de matching) par **Claude Code** (abonnement, pas d'API payante),
 3. recherche **gratuite** de décisionnaires pour une prospection directe (contourner ATS) en parallèle de la candidature classique,
 4. **brouillons Gmail uniquement sur cible validée** — jamais d'envoi automatique,
-5. **front sur mesure** pour vérifier/valider facilement.
+5. **front sur mesure** pour vérifier/valider facilement (détail : `docs/FRONT.md`),
+6. **réutilisable** : n'importe qui peut déployer sa propre instance (1 déploiement = 1 personne) ; rien de personnel dans le code, tout se configure dans le front ; README + installation simple.
 
 ## Décisions validées
 
@@ -95,14 +96,21 @@ apps/cli           commandes utilisées par les skills Claude Code (lire file, �
 
 ### Modèle de données (Supabase)
 
-`offers` (titre, entreprise, source, url, lieu, télétravail, contrat, technos[], salaire/TJM, score_titre, score_matching, justification, statut, canal, hash, dates) · `companies` (nom, SIREN, site, taille) · `contacts` (nom, poste, email, confiance, linkedin_url, source, statut) · `interactions` (candidature, message, relance, réponse) · `criteria` · `source_runs` (journal de collecte, erreurs).
+- `offers` : titre, entreprise, lieu, télétravail, contrat, technos[], salaire/TJM, score_titre, score_matching, justification, hash, `first_published_at`, statut (à qualifier, à vérifier, validée, rejetée auto, rejetée manuelle, de côté), `rejection_reason`, `snoozed_until`. **Jamais supprimées** (dédoublonnage).
+- `offer_sources` : un canal par ligne (offer_id, source, url, published_at) ; `idx_offer_sources_offer_id`.
+- `applications` : état du pipeline, CV utilisé, canal (classique / direct / les deux), notes, dates (envoi, relance).
+- `profile`, `resumes` (CV) · `companies` (nom, SIREN, site, taille).
+- `contacts` : nom, poste, email, confiance, linkedin_url, source, statut, ordre de priorité.
+- `interactions` : candidature, message, relance, réponse ; origine (Gmail / manuel).
+- `criteria` : `mode` bloquant / préférence ; `min_score`.
+- `sources` : type (adaptateur / ATS / alerte Gmail), actif, fréquence, mots-clés, config · `source_runs` (journal de collecte, erreurs).
+- `generation_requests` : file pour Claude (brouillon, lettre, message, relance, extraction de CV ; limite de caractères ; statut ; lien du résultat).
 
 ### Écrans du front
 
-1. **File de vérification** : offres qualifiées triées par score, détail du score, valider/rejeter en un clic (clavier + mobile).
-2. **Fiche offre** : champs, lien, contacts décisionnaires, choix du canal (classique / direct / les deux).
-3. **Contacts** : valider une cible (→ éligible au brouillon), statut, relances.
-4. **Pipeline** : kanban des candidatures. 5. **Critères** : édition. 6. **Sources** : état des dernières collectes.
+Spécification complète : **`docs/FRONT.md`**. Responsive complet (tous les écrans sur téléphone).
+
+1. **Tableau de bord** (accueil) · 2. **Profil** + assistant de premier démarrage · 3. **File de vérification** · 4. **Fiche offre** · 5. **Rejetées** · 6. **Pipeline** · 7. **À relancer** · 8. **Contacts** · 9. **Critères** · 10. **Sources**.
 
 ### Contacts gratuits
 
@@ -115,8 +123,9 @@ API Recherche d'entreprises (data.gouv, dirigeants) · page équipe du site · H
 2. Sources API (France Travail, Adzuna, Remote OK) + worker + cron GitHub Actions.
 3. Scraping non connecté (WTTJ, APEC, Free-Work, Hellowork), puis essai LinkedIn/Indeed.
 4. Alertes Gmail (OAuth lecture seule, parseurs par expéditeur).
-5. API + front (auth, file de vérification, fiche offre, critères).
-6. Skills Claude Code `/qualifier`, `/contacts`, `/brouillon` + écrans contacts/pipeline.
+5. API + front (auth, tableau de bord, profil + assistant, file, fiche offre, rejetées, critères, sources).
+6. Skills Claude Code `/qualifier`, `/contacts`, `/brouillon` (file `generation_requests`) + écrans contacts, pipeline, à relancer ; détection des réponses Gmail.
+7. Distribution : README d'installation pas à pas, boutons « Deploy » (Vercel, Supabase), script `corepack pnpm setup` (clés, migrations, secrets GitHub).
 
 ## Vérification
 
