@@ -2,7 +2,7 @@ import { ESLint } from "eslint";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const repositoryRootPath = fileURLToPath(new URL("../..", import.meta.url));
+const repositoryRootPath = fileURLToPath(new URL("../../..", import.meta.url));
 const linter = new ESLint({ cwd: repositoryRootPath });
 
 async function findViolatedRuleIds(sourceCode: string): Promise<string[]> {

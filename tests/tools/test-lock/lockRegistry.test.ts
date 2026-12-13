@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { computeContentHash } from "./contentHash.ts";
-import { findLockViolations, lockFiles, unlockFiles, type LockRegistry, type TextFileReader } from "./lockRegistry.ts";
+import { computeContentHash } from "../../../tools/test-lock/src/contentHash.ts";
+import { findLockViolations, lockFiles, unlockFiles, type LockRegistry, type TextFileReader } from "../../../tools/test-lock/src/lockRegistry.ts";
 
 function createInMemoryFileReader(fileContentsByPath: Record<string, string>): TextFileReader {
   return {

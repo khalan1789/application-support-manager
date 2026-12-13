@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { evaluateFileEdit, evaluateShellCommand } from "./editGuard.ts";
-import type { LockRegistry } from "./lockRegistry.ts";
+import { evaluateFileEdit, evaluateShellCommand } from "../../../tools/test-lock/src/editGuard.ts";
+import type { LockRegistry } from "../../../tools/test-lock/src/lockRegistry.ts";
 
 const repositoryRootPath = "C:\\dev\\project";
 const lockedRegistry: LockRegistry = { "packages/core/src/dedup.test.ts": "locked-hash" };

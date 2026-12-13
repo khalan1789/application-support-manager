@@ -21,6 +21,9 @@ Aucun code de production n'est écrit sans test qui échoue au préalable.
 - `describe` / `it` décrivent un comportement observable, en anglais :
   `it("rejects an offer whose title contains an excluded keyword")`.
 - Un test = un comportement. Structure Arrange / Act / Assert.
+- Tous les tests sont rangés dans le dossier `tests/` à la racine, qui reprend l'arborescence du code testé :
+  `packages/core/src/offers/offerDeduplicator.ts` → `tests/core/offers/offerDeduplicator.test.ts`,
+  `tools/test-lock/src/lockRegistry.ts` → `tests/tools/test-lock/lockRegistry.test.ts`.
 
 ## 4. Noms de variables explicites
 - Le nom dit **ce que la variable contient ou fait** : `qualifiedOffers`, `excludedKeywords`, `isRemoteFriendly`.

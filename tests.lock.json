@@ -1,7 +1,8 @@
 {
-  "tools/naming-rules/namingRules.test.ts": "25fc826d675202b67fa71c850495cb065f2af4b1c55334f740242dff9fcacc95",
-  "tools/test-lock/src/contentHash.test.ts": "93af1f1dff9bac51d02a0fb625f0fa51690b7de6b49391ad795966071ca3ae4c",
-  "tools/test-lock/src/editGuard.test.ts": "f8586cc914e44fc775f1c67d079e1e0b3fdabfcd36a1ec920d0493487be0b6c0",
-  "tools/test-lock/src/lockRegistry.test.ts": "a8a76e715ae57baff776af9c4c2e5eee89e4dd974a4b79ae3bf08420f9bcc495",
-  "tools/test-lock/src/repositoryPaths.test.ts": "8ed6a8dfd64a07181daaba18b3681973b3b4320432b4ca7a94046856a8994a00"
+  "tests/core/offers/offerDeduplicator.test.ts": "7e6d6e8a1cb972700bf6863b27917a08299747a051ee9753b0c526e06de5f428",
+  "tests/tools/naming-rules/namingRules.test.ts": "41d9bce03ae799b1380908027da11f9bef6f300886f8c0b1552d433636d9707f",
+  "tests/tools/test-lock/contentHash.test.ts": "c6cc75be7ed107ed6a3a92c0d2be3d2589dc28f05e7f27319e9dca027dbf36a9",
+  "tests/tools/test-lock/editGuard.test.ts": "6d55e4abe4bafd53a114f9f1169137a75aa71fcf0111f8663661c71ebbcf9781",
+  "tests/tools/test-lock/lockRegistry.test.ts": "ae7021124f070c507139ce1bbaadf5f01c6b556bf42d3e94ac50aaffbd157665",
+  "tests/tools/test-lock/repositoryPaths.test.ts": "813130669f899d8fbee39699d6925ef5477059e0ec32b95fd2663e6c96bbb1a7"
 }

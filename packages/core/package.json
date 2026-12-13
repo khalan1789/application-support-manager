@@ -1,0 +1,6 @@
+{
+  "name": "@asm/core",
+  "private": true,
+  "type": "module",
+  "description": "Pure domain: offers, deduplication, title prefilter, criteria, match score, and ports (interfaces)."
+}

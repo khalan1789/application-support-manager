@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLockableFilePath, LOCK_REGISTRY_FILE_NAME, toRepositoryRelativePath } from "./repositoryPaths.ts";
+import { isLockableFilePath, LOCK_REGISTRY_FILE_NAME, toRepositoryRelativePath } from "../../../tools/test-lock/src/repositoryPaths.ts";
 
 describe("toRepositoryRelativePath", () => {
   it("converts an absolute Windows path into a forward-slash path relative to the repository root", () => {

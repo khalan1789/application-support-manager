@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeContentHash } from "./contentHash.ts";
+import { computeContentHash } from "../../../tools/test-lock/src/contentHash.ts";
 
 describe("computeContentHash", () => {
   it("returns the same hash for identical content", () => {
