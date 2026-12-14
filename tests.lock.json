@@ -1,4 +1,5 @@
 {
+  "tests/core/criteria/criteriaEvaluator.test.ts": "46d367789d480de18409bb773a2ca02aab816dea1860be22546c9f8670b40e45",
   "tests/core/offers/offerDeduplicator.test.ts": "7e6d6e8a1cb972700bf6863b27917a08299747a051ee9753b0c526e06de5f428",
   "tests/core/prefilter/titlePrefilter.test.ts": "cf1a62d830e037aee4721192302bd6314287a3ca1ad8950c89af966d9a0bf208",
   "tests/tools/naming-rules/namingRules.test.ts": "41d9bce03ae799b1380908027da11f9bef6f300886f8c0b1552d433636d9707f",

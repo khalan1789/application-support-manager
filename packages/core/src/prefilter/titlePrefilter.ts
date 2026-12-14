@@ -1,6 +1,7 @@
+import type { CriterionMode } from "../criteria/criterionMode.ts";
 import { normalizeText } from "../text/normalizeText.ts";
 
-export type CriterionMode = "blocking" | "preference";
+export type { CriterionMode };
 
 export type ExcludedKeyword = { keyword: string; mode: CriterionMode };
 
