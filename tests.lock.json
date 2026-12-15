@@ -1,7 +1,12 @@
 {
-  "tests/core/criteria/criteriaEvaluator.test.ts": "46d367789d480de18409bb773a2ca02aab816dea1860be22546c9f8670b40e45",
+  "tests/core/criteria/criteriaEvaluator.test.ts": "95d3b8e780500d66ebc031ae9aade1998b2583bcbcd7e9266dc8623383170413",
   "tests/core/offers/offerDeduplicator.test.ts": "7e6d6e8a1cb972700bf6863b27917a08299747a051ee9753b0c526e06de5f428",
   "tests/core/prefilter/titlePrefilter.test.ts": "cf1a62d830e037aee4721192302bd6314287a3ca1ad8950c89af966d9a0bf208",
+  "tests/db/migrations/indexNaming.test.ts": "e158311c1e514b4c93289c05ff92e10df33e2eed0d57a71e7a6ce5e340acf5f6",
+  "tests/db/migrations/rowLevelSecurity.test.ts": "c406dccbf8b6eb37180092bfc0ad2ef779e27bf8766e703e37e77f1640ef1de4",
+  "tests/db/offers/postgresOfferRepository.test.ts": "cf4b09ec64807760f430f2d59b918050c2003c931d245da1674ae9aaf6580fe3",
+  "tests/db/offers/postgresOfferRepositoryContractsAndCompensation.test.ts": "ed0f9e059b3e19f56dd0f024e9f1ffc770a044dd842e1efc8c3469b8274c8a2f",
+  "tests/db/referenceTables/referenceTables.test.ts": "21502cd24187949fa0e5f18adb164bdd06170da53bcb3001da97eff74fa37c1a",
   "tests/tools/naming-rules/namingRules.test.ts": "41d9bce03ae799b1380908027da11f9bef6f300886f8c0b1552d433636d9707f",
   "tests/tools/test-lock/contentHash.test.ts": "c6cc75be7ed107ed6a3a92c0d2be3d2589dc28f05e7f27319e9dca027dbf36a9",
   "tests/tools/test-lock/editGuard.test.ts": "6d55e4abe4bafd53a114f9f1169137a75aa71fcf0111f8663661c71ebbcf9781",

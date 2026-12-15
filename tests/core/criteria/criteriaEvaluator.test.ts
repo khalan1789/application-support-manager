@@ -7,10 +7,10 @@ import {
 
 function buildOfferFacts(overrides: Partial<OfferFacts> = {}): OfferFacts {
   return {
-    contractType: "permanent",
+    contractTypes: ["permanent"],
     remotePolicy: "hybrid",
     location: { city: "Lyon", departmentCode: "69", regionName: "Auvergne-Rhône-Alpes" },
-    salary: { period: "yearly", minimum: 45000, maximum: 55000 },
+    yearlySalary: { minimum: 45000, maximum: 55000 },
     requiredExperience: { minimumYears: 3, maximumYears: 5 },
     ...overrides,
   };
@@ -38,13 +38,31 @@ describe("CriteriaEvaluator", () => {
     });
   });
 
-  it("rejects an offer whose contract type is not accepted by a blocking criterion", () => {
+  it("rejects an offer none of whose contract types is accepted by a blocking criterion", () => {
     const evaluator = new CriteriaEvaluator(allBlockingCriteria);
 
-    const evaluation = evaluator.evaluate(buildOfferFacts({ contractType: "fixed_term" }));
+    const evaluation = evaluator.evaluate(buildOfferFacts({ contractTypes: ["fixed_term"] }));
 
     expect(evaluation.isRejected).toBe(true);
     expect(evaluation.failedBlockingCriteria).toEqual(["contract"]);
+  });
+
+  it("keeps an offer open to several contract types as soon as one of them is accepted", () => {
+    const evaluator = new CriteriaEvaluator(allBlockingCriteria);
+
+    const evaluation = evaluator.evaluate(buildOfferFacts({ contractTypes: ["fixed_term", "freelance"] }));
+
+    expect(evaluation.isRejected).toBe(false);
+    expect(evaluation.failedBlockingCriteria).toEqual([]);
+  });
+
+  it("reports the contract type as missing when the offer lists none", () => {
+    const evaluator = new CriteriaEvaluator(allBlockingCriteria);
+
+    const evaluation = evaluator.evaluate(buildOfferFacts({ contractTypes: [] }));
+
+    expect(evaluation.isRejected).toBe(false);
+    expect(evaluation.missingInformation).toEqual(["contract"]);
   });
 
   it("keeps an offer that fails a preference criterion but reports it as unmet", () => {
@@ -52,7 +70,7 @@ describe("CriteriaEvaluator", () => {
       contract: { mode: "preference", acceptedContractTypes: ["permanent"] },
     });
 
-    const evaluation = evaluator.evaluate(buildOfferFacts({ contractType: "freelance" }));
+    const evaluation = evaluator.evaluate(buildOfferFacts({ contractTypes: ["freelance"] }));
 
     expect(evaluation.isRejected).toBe(false);
     expect(evaluation.failedPreferenceCriteria).toEqual(["contract"]);
@@ -139,9 +157,7 @@ describe("CriteriaEvaluator", () => {
   it("rejects a yearly salary whose upper bound is below the minimum yearly salary", () => {
     const evaluator = new CriteriaEvaluator(allBlockingCriteria);
 
-    const evaluation = evaluator.evaluate(
-      buildOfferFacts({ salary: { period: "yearly", minimum: 35000, maximum: 42000 } }),
-    );
+    const evaluation = evaluator.evaluate(buildOfferFacts({ yearlySalary: { minimum: 35000, maximum: 42000 } }));
 
     expect(evaluation.failedBlockingCriteria).toEqual(["salary"]);
   });
@@ -149,25 +165,88 @@ describe("CriteriaEvaluator", () => {
   it("accepts a yearly salary range whose upper bound reaches the minimum", () => {
     const evaluator = new CriteriaEvaluator(allBlockingCriteria);
 
+    const evaluation = evaluator.evaluate(buildOfferFacts({ yearlySalary: { minimum: 40000, maximum: 50000 } }));
+
+    expect(evaluation.isRejected).toBe(false);
+  });
+
+  it("accepts a yearly salary exactly equal to the minimum yearly salary", () => {
+    const evaluator = new CriteriaEvaluator(allBlockingCriteria);
+
+    const evaluation = evaluator.evaluate(buildOfferFacts({ yearlySalary: { minimum: 40000, maximum: 45000 } }));
+
+    expect(evaluation.isRejected).toBe(false);
+  });
+
+  it("compares the single amount of an offer that gives only one bound", () => {
+    const evaluator = new CriteriaEvaluator(allBlockingCriteria);
+
+    const acceptedEvaluation = evaluator.evaluate(buildOfferFacts({ yearlySalary: { minimum: 46000 } }));
+    const rejectedEvaluation = evaluator.evaluate(buildOfferFacts({ yearlySalary: { minimum: 44000 } }));
+
+    expect(acceptedEvaluation.isRejected).toBe(false);
+    expect(rejectedEvaluation.failedBlockingCriteria).toEqual(["salary"]);
+  });
+
+  it("compares a daily rate with the minimum daily rate, not the yearly salary", () => {
+    const evaluator = new CriteriaEvaluator(allBlockingCriteria);
+    const freelanceOffer = buildOfferFacts({ contractTypes: ["freelance"] });
+    delete freelanceOffer.yearlySalary;
+
+    const acceptedEvaluation = evaluator.evaluate({ ...freelanceOffer, dailyRate: { maximum: 500 } });
+    const rejectedEvaluation = evaluator.evaluate({ ...freelanceOffer, dailyRate: { maximum: 400 } });
+
+    expect(acceptedEvaluation.isRejected).toBe(false);
+    expect(rejectedEvaluation.failedBlockingCriteria).toEqual(["salary"]);
+  });
+
+  it("accepts a daily rate exactly equal to the minimum daily rate", () => {
+    const evaluator = new CriteriaEvaluator(allBlockingCriteria);
+    const freelanceOffer = buildOfferFacts({ contractTypes: ["freelance"] });
+    delete freelanceOffer.yearlySalary;
+
+    const evaluation = evaluator.evaluate({ ...freelanceOffer, dailyRate: { minimum: 400, maximum: 450 } });
+
+    expect(evaluation.isRejected).toBe(false);
+  });
+
+  it("accepts an offer with both a yearly salary and a daily rate as soon as one of them reaches its minimum", () => {
+    const evaluator = new CriteriaEvaluator(allBlockingCriteria);
+
     const evaluation = evaluator.evaluate(
-      buildOfferFacts({ salary: { period: "yearly", minimum: 40000, maximum: 45000 } }),
+      buildOfferFacts({
+        contractTypes: ["permanent", "freelance"],
+        yearlySalary: { minimum: 38000, maximum: 42000 },
+        dailyRate: { minimum: 450, maximum: 550 },
+      }),
     );
 
     expect(evaluation.isRejected).toBe(false);
   });
 
-  it("compares a freelance daily rate with the minimum daily rate, not the yearly salary", () => {
+  it("rejects an offer with both a yearly salary and a daily rate when neither reaches its minimum", () => {
     const evaluator = new CriteriaEvaluator(allBlockingCriteria);
 
-    const acceptedEvaluation = evaluator.evaluate(
-      buildOfferFacts({ contractType: "freelance", salary: { period: "daily", maximum: 500 } }),
-    );
-    const rejectedEvaluation = evaluator.evaluate(
-      buildOfferFacts({ contractType: "freelance", salary: { period: "daily", maximum: 400 } }),
+    const evaluation = evaluator.evaluate(
+      buildOfferFacts({
+        contractTypes: ["permanent", "freelance"],
+        yearlySalary: { minimum: 38000, maximum: 42000 },
+        dailyRate: { minimum: 350, maximum: 400 },
+      }),
     );
 
-    expect(acceptedEvaluation.isRejected).toBe(false);
-    expect(rejectedEvaluation.failedBlockingCriteria).toEqual(["salary"]);
+    expect(evaluation.failedBlockingCriteria).toEqual(["salary"]);
+  });
+
+  it("reports the salary as missing when the offer gives only a compensation the criterion sets no minimum for", () => {
+    const evaluator = new CriteriaEvaluator({ salary: { mode: "blocking", minimumYearlySalary: 45000 } });
+    const freelanceOffer = buildOfferFacts({ contractTypes: ["freelance"] });
+    delete freelanceOffer.yearlySalary;
+
+    const evaluation = evaluator.evaluate({ ...freelanceOffer, dailyRate: { maximum: 300 } });
+
+    expect(evaluation.isRejected).toBe(false);
+    expect(evaluation.missingInformation).toEqual(["salary"]);
   });
 
   it("accepts an offer whose required experience range overlaps the accepted range", () => {
@@ -221,7 +300,7 @@ describe("CriteriaEvaluator", () => {
   it("keeps an offer missing the information a blocking criterion needs and reports it as missing", () => {
     const evaluator = new CriteriaEvaluator(allBlockingCriteria);
     const offerWithoutSalary = buildOfferFacts();
-    delete offerWithoutSalary.salary;
+    delete offerWithoutSalary.yearlySalary;
 
     const evaluation = evaluator.evaluate(offerWithoutSalary);
 
@@ -260,10 +339,10 @@ describe("CriteriaEvaluator", () => {
 
     const evaluation = evaluator.evaluate(
       buildOfferFacts({
-        contractType: "internship",
+        contractTypes: ["fixed_term"],
         remotePolicy: "on_site",
         location: { city: "Bordeaux", departmentCode: "33", regionName: "Nouvelle-Aquitaine" },
-        salary: { period: "yearly", maximum: 30000 },
+        yearlySalary: { maximum: 30000 },
         requiredExperience: { minimumYears: 10 },
       }),
     );
