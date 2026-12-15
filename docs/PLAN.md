@@ -18,7 +18,7 @@ Outil personnel (accessible PC + mobile, partageable plus tard) pour une recherc
 | Langage        | **TypeScript partout** (perf .NET supérieure mais non pertinente : charge I/O + navigateur)                                      |
 | Front          | **React + Vite** (pas Next : pas de SEO/SSR utile) sur Vercel                                                                    |
 | API            | **Hono** (léger, natif sur Vercel Functions), composition root explicite pour l'injection de dépendances                         |
-| Base / Auth    | **Supabase** gratuit (PostgreSQL + Auth), ORM **Drizzle** + migrations ; `user_id` + RLS dès le départ (multi-utilisateur futur) |
+| Base / Auth    | **Supabase** gratuit (PostgreSQL + Auth), ORM **Drizzle** + migrations ; mono-utilisateur (1 déploiement = 1 personne, pas de `user_id`) ; RLS activée sans règle sur chaque table (bloque l'API publique Supabase), accès uniquement via l'API Hono |
 | Recherche auto | **Crawlee + Playwright**, exécuté par **GitHub Actions** cron (2–4 h), conteneur Docker (portable VPS)                           |
 | IA             | Pré-filtre par règles (gratuit) → Claude Code uniquement sur la file filtrée                                                     |
 | Contacts       | Sources gratuites uniquement                                                                                                     |
@@ -96,7 +96,10 @@ apps/cli           commandes utilisées par les skills Claude Code (lire file, �
 
 ### Modèle de données (Supabase)
 
-- `offers` : titre, entreprise, lieu, télétravail, contrat, technos[], salaire/TJM, score_titre, score_matching, justification, hash, `first_published_at`, statut (à qualifier, à vérifier, validée, rejetée auto, rejetée manuelle, de côté), `rejection_reason`, `snoozed_until`. **Jamais supprimées** (dédoublonnage).
+- `offers` : titre, entreprise, lieu, télétravail, technos[], salaire annuel brut (`yearly_salary_min`/`max`) et TJM (`daily_rate_min`/`max`) séparés et facultatifs (une offre peut avoir les deux ; salaire mensuel converti × 12), `compensation_raw_text` (texte d'origine), score_titre, score_matching, justification, hash, `first_published_at`, statut (FK `offer_statuses`), `rejection_reason`, `snoozed_until`. **Jamais supprimées** (dédoublonnage).
+- Tables de référence (code + `label_fr`, remplies par migration) : `offer_statuses` (à qualifier, à vérifier, validée, rejetée auto, rejetée manuelle, de côté), `contract_types` (CDI, CDD, Freelance).
+- `offer_contract_types` : contrats proposés par une offre (plusieurs possibles : « Freelance ou CDI » = 2 lignes) ; `idx_offer_contract_types_contract_type_code`.
+- Critère rémunération : seul un minimum (salaire annuel, TJM) ; une offre le remplit si la borne haute d'une de ses rémunérations l'atteint (égalité comprise).
 - `offer_sources` : un canal par ligne (offer_id, source, url, published_at) ; `idx_offer_sources_offer_id`.
 - `applications` : état du pipeline, CV utilisé, canal (classique / direct / les deux), notes, dates (envoi, relance).
 - `profile`, `resumes` (CV) · `companies` (nom, SIREN, site, taille).

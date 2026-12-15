@@ -1,17 +1,20 @@
+import type { AmountRange, ContractType } from "../offers/offer.ts";
 import { normalizeText } from "../text/normalizeText.ts";
 import type { CriterionMode } from "./criterionMode.ts";
 
 export type { CriterionMode };
 
 export type CriterionName = "contract" | "remote" | "location" | "salary" | "experience";
-export type ContractType = "permanent" | "fixed_term" | "freelance" | "internship";
 export type RemotePolicy = "full_remote" | "hybrid" | "on_site";
 
+export type { ContractType };
+
 export type OfferFacts = {
-  contractType?: ContractType;
+  contractTypes?: ContractType[];
   remotePolicy?: RemotePolicy;
   location?: { city: string; departmentCode: string; regionName: string };
-  salary?: { period: "yearly" | "daily"; minimum?: number; maximum?: number };
+  yearlySalary?: AmountRange;
+  dailyRate?: AmountRange;
   requiredExperience?: { minimumYears: number; maximumYears?: number };
 };
 
@@ -40,10 +43,13 @@ type CriterionOutcome = "met" | "unmet" | "missing";
 type NonNullableCriteria = { [Name in keyof CriteriaSettings]-?: NonNullable<CriteriaSettings[Name]> };
 
 function checkContract(criterion: NonNullableCriteria["contract"], facts: OfferFacts): CriterionOutcome {
-  if (facts.contractType === undefined) {
+  const offeredContractTypes = facts.contractTypes;
+  if (offeredContractTypes === undefined || offeredContractTypes.length === 0) {
     return "missing";
   }
-  return criterion.acceptedContractTypes.includes(facts.contractType) ? "met" : "unmet";
+  return offeredContractTypes.some((contractType) => criterion.acceptedContractTypes.includes(contractType))
+    ? "met"
+    : "unmet";
 }
 
 function checkRemote(criterion: NonNullableCriteria["remote"], facts: OfferFacts): CriterionOutcome {
@@ -76,16 +82,20 @@ function checkLocation(criterion: NonNullableCriteria["location"], facts: OfferF
 }
 
 function checkSalary(criterion: NonNullableCriteria["salary"], facts: OfferFacts): CriterionOutcome {
-  const salary = facts.salary;
-  const upperBound = salary === undefined ? undefined : (salary.maximum ?? salary.minimum);
-  if (salary === undefined || upperBound === undefined) {
+  const comparisons = [
+    { range: facts.yearlySalary, threshold: criterion.minimumYearlySalary },
+    { range: facts.dailyRate, threshold: criterion.minimumDailyRate },
+  ].flatMap((compensation) => {
+    const upperBound = compensation.range === undefined ? undefined : (compensation.range.maximum ?? compensation.range.minimum);
+    if (upperBound === undefined || compensation.threshold === undefined) {
+      return [];
+    }
+    return [{ upperBound, threshold: compensation.threshold }];
+  });
+  if (comparisons.length === 0) {
     return "missing";
   }
-  const threshold = salary.period === "yearly" ? criterion.minimumYearlySalary : criterion.minimumDailyRate;
-  if (threshold === undefined) {
-    return "met";
-  }
-  return upperBound >= threshold ? "met" : "unmet";
+  return comparisons.some((comparison) => comparison.upperBound >= comparison.threshold) ? "met" : "unmet";
 }
 
 function checkExperience(criterion: NonNullableCriteria["experience"], facts: OfferFacts): CriterionOutcome {

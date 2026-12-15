@@ -34,6 +34,13 @@ Aucun code de production n'est écrit sans test qui échoue au préalable.
 ## 5. Noms d'index explicites
 - **Indices de boucle** : `offerIndex`, `lineIndex` — jamais `i`, `j`, `k`.
 - **Index de base de données** : `idx_<table>_<colonnes>` (ex. `idx_offers_dedup_hash`, `idx_contacts_company_id`) ; index uniques : `uq_<table>_<colonnes>`.
+- **Contraintes** : clés étrangères `fk_<table>_<colonne>`, contraintes de vérification `ck_<table>_<objet>`.
+
+## 5 bis. Listes fermées = tables de référence
+- Toute valeur prise dans une liste fermée (statut d'offre, type de contrat, télétravail…) est stockée comme **code** (anglais) référençant une **table de référence** (`code` clé primaire, `label_fr` libellé affiché). Pas de `CHECK` sur une liste de valeurs, pas d'enum PostgreSQL.
+- Les tables de référence sont remplies par les migrations.
+- Une valeur qui combine plusieurs codes (« Freelance ou CDI/CDD ») n'est jamais un code : c'est plusieurs lignes dans une table de liaison (`offer_contract_types`).
+- Des données distinctes restent dans des colonnes distinctes : un salaire annuel et un TJM ne partagent jamais une colonne.
 
 ## 6. SOLID
 - **S** : une classe / un module = une responsabilité.
