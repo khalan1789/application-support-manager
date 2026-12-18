@@ -14,14 +14,19 @@ export type OfferStatus =
 
 export type ContractType = "permanent" | "fixed_term" | "freelance";
 
+/** Where the work is done; an unknown policy is simply absent. */
+export type RemoteWorkPolicy = "full_remote" | "hybrid" | "on_site";
+
 export type AmountRange = { minimum?: number; maximum?: number };
 
-/** Contract types and compensation are optional: they stay unknown until the offer is qualified. */
+/** Optional details (contract types, compensation, description, remote work): each stays unknown until a source or the qualification provides it. */
 type OfferTerms = {
   contractTypes?: ContractType[];
   yearlySalary?: AmountRange;
   dailyRate?: AmountRange;
   compensationRawText?: string;
+  description?: string;
+  remoteWorkPolicy?: RemoteWorkPolicy;
 };
 
 export type CollectedOffer = OfferTerms & {

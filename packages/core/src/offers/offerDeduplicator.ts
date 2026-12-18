@@ -23,6 +23,18 @@ function completeMissingTerms(existingOffer: StoredOffer, collectedOffer: Collec
   return completedTerms;
 }
 
+function completeMissingDetails(existingOffer: StoredOffer, collectedOffer: CollectedOffer): Partial<StoredOffer> {
+  const hasKnownDescription = existingOffer.description !== undefined && existingOffer.description.trim() !== "";
+  const completedDetails: Partial<StoredOffer> = {};
+  if (!hasKnownDescription && collectedOffer.description !== undefined) {
+    completedDetails.description = collectedOffer.description;
+  }
+  if (existingOffer.remoteWorkPolicy === undefined && collectedOffer.remoteWorkPolicy !== undefined) {
+    completedDetails.remoteWorkPolicy = collectedOffer.remoteWorkPolicy;
+  }
+  return completedDetails;
+}
+
 function mergeCollectedChannel(existingOffer: StoredOffer, collectedOffer: CollectedOffer): StoredOffer {
   const collectedChannel = collectedOffer.channel;
   const hasChannelAlready = existingOffer.channels.some((channel) => isSameChannel(channel, collectedChannel));
@@ -33,6 +45,7 @@ function mergeCollectedChannel(existingOffer: StoredOffer, collectedOffer: Colle
   return {
     ...existingOffer,
     ...completeMissingTerms(existingOffer, collectedOffer),
+    ...completeMissingDetails(existingOffer, collectedOffer),
     firstPublishedAt: new Date(earliestPublicationTime),
     channels: hasChannelAlready ? [...existingOffer.channels] : [...existingOffer.channels, collectedChannel],
   };

@@ -5,6 +5,7 @@ import type {
   NewOffer,
   OfferChannel,
   OfferStatus,
+  RemoteWorkPolicy,
   StoredOffer,
 } from "../../../core/src/offers/offer.ts";
 import { buildOfferIdentityKey } from "../../../core/src/offers/offerIdentity.ts";
@@ -19,6 +20,7 @@ type CompensationColumns = Pick<
   typeof offers.$inferInsert,
   "yearlySalaryMin" | "yearlySalaryMax" | "dailyRateMin" | "dailyRateMax" | "compensationRawText"
 >;
+type DetailColumns = Pick<typeof offers.$inferInsert, "description" | "remoteWorkPolicy">;
 type DatabaseTransaction = Parameters<Parameters<DatabaseConnection["db"]["transaction"]>[0]>[0];
 
 export class PostgresOfferRepository implements OfferRepository {
@@ -40,6 +42,7 @@ export class PostgresOfferRepository implements OfferRepository {
           firstPublishedAt: newOffer.firstPublishedAt,
           identityKey: buildOfferIdentityKey(newOffer),
           ...toCompensationColumns(newOffer),
+          ...toDetailColumns(newOffer),
         })
         .returning({ id: offers.id });
       if (insertedRow === undefined) {
@@ -100,6 +103,7 @@ export class PostgresOfferRepository implements OfferRepository {
           firstPublishedAt: storedOffer.firstPublishedAt,
           identityKey: buildOfferIdentityKey(storedOffer),
           ...toCompensationColumns(storedOffer),
+          ...toDetailColumns(storedOffer),
           updatedAt: new Date(),
         })
         .where(eq(offers.id, storedOffer.id));
@@ -158,6 +162,13 @@ function toCompensationColumns(compensation: {
   };
 }
 
+function toDetailColumns(details: { description?: string; remoteWorkPolicy?: RemoteWorkPolicy }): DetailColumns {
+  return {
+    description: details.description ?? null,
+    remoteWorkPolicy: details.remoteWorkPolicy ?? null,
+  };
+}
+
 function toAmountRange(minimum: number | null, maximum: number | null): AmountRange | undefined {
   if (minimum === null && maximum === null) {
     return undefined;
@@ -196,6 +207,8 @@ function toStoredOffer(
     ...toOptionalField("yearlySalary", toAmountRange(offerRow.yearlySalaryMin, offerRow.yearlySalaryMax)),
     ...toOptionalField("dailyRate", toAmountRange(offerRow.dailyRateMin, offerRow.dailyRateMax)),
     ...toOptionalField("compensationRawText", offerRow.compensationRawText ?? undefined),
+    ...toOptionalField("description", offerRow.description ?? undefined),
+    ...toOptionalField("remoteWorkPolicy", (offerRow.remoteWorkPolicy ?? undefined) as RemoteWorkPolicy | undefined),
   };
 }
 

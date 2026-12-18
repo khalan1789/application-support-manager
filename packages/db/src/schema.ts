@@ -11,8 +11,13 @@ export const contractTypes = pgTable("contract_types", {
   labelFr: text("label_fr").notNull(),
 }).enableRLS();
 
+export const remoteWorkPolicies = pgTable("remote_work_policies", {
+  code: text("code").primaryKey(),
+  labelFr: text("label_fr").notNull(),
+}).enableRLS();
+
 /** Tables filled by the migrations (closed lists): they must never be emptied with the application data. */
-export const REFERENCE_TABLE_NAMES: readonly string[] = ["offer_statuses", "contract_types"];
+export const REFERENCE_TABLE_NAMES: readonly string[] = ["offer_statuses", "contract_types", "remote_work_policies"];
 
 export const offers = pgTable(
   "offers",
@@ -29,12 +34,19 @@ export const offers = pgTable(
     dailyRateMin: integer("daily_rate_min"),
     dailyRateMax: integer("daily_rate_max"),
     compensationRawText: text("compensation_raw_text"),
+    description: text("description"),
+    remoteWorkPolicy: text("remote_work_policy"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index("idx_offers_identity_key").on(table.identityKey),
     foreignKey({ name: "fk_offers_status", columns: [table.status], foreignColumns: [offerStatuses.code] }),
+    foreignKey({
+      name: "fk_offers_remote_work_policy",
+      columns: [table.remoteWorkPolicy],
+      foreignColumns: [remoteWorkPolicies.code],
+    }),
     check(
       "ck_offers_yearly_salary_range",
       sql`${table.yearlySalaryMin} is null or ${table.yearlySalaryMax} is null or ${table.yearlySalaryMin} <= ${table.yearlySalaryMax}`,
