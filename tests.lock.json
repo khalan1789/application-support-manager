@@ -1,4 +1,5 @@
 {
+  "tests/core/collection/offerCollectionPipeline.test.ts": "18d3e6d7790bf2fee8282064d3c63f7929b566c76055f2031e168460b8051a14",
   "tests/core/criteria/criteriaEvaluator.test.ts": "95d3b8e780500d66ebc031ae9aade1998b2583bcbcd7e9266dc8623383170413",
   "tests/core/offers/offerDeduplicator.test.ts": "7e6d6e8a1cb972700bf6863b27917a08299747a051ee9753b0c526e06de5f428",
   "tests/core/offers/offerDeduplicatorDescriptionCompletion.test.ts": "2ba235801a6220bbefb11274b50b84764dad4b3bd1fca906c3ed7126a6dc2bc0",
@@ -9,6 +10,7 @@
   "tests/db/offers/postgresOfferRepository.test.ts": "cf4b09ec64807760f430f2d59b918050c2003c931d245da1674ae9aaf6580fe3",
   "tests/db/offers/postgresOfferRepositoryContractsAndCompensation.test.ts": "ed0f9e059b3e19f56dd0f024e9f1ffc770a044dd842e1efc8c3469b8274c8a2f",
   "tests/db/offers/postgresOfferRepositoryDescriptionAndRemoteWork.test.ts": "4190a69b5772f8ef6f9cdfb60bf55bc28aeed8a99b4d5767a2faffa72f242446",
+  "tests/db/offers/postgresOfferRepositoryRejectionReason.test.ts": "93e7a3f3ea3b08393e07cf9c0fe58eb2abddf0d528150c4dba6499a7830948a3",
   "tests/db/referenceTables/referenceTables.test.ts": "21502cd24187949fa0e5f18adb164bdd06170da53bcb3001da97eff74fa37c1a",
   "tests/db/referenceTables/remoteWorkPolicies.test.ts": "d94efb703516d0cc1434b0280d3e741710ef6959e46fca4bdfedb7622d3eab6e",
   "tests/tools/naming-rules/namingRules.test.ts": "41d9bce03ae799b1380908027da11f9bef6f300886f8c0b1552d433636d9707f",
