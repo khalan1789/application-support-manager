@@ -36,8 +36,14 @@ export type CollectedOffer = OfferTerms & {
   channel: OfferChannel;
 };
 
+export type RejectionReasonCode = "excluded_title_keyword";
+
+/** Why an offer was rejected, with an optional detail (e.g. the excluded keyword found in the title). */
+export type RejectionReason = { code: RejectionReasonCode; detail?: string };
+
 export type StoredOffer = OfferTerms & {
   id: string;
+  rejectionReason?: RejectionReason;
   title: string;
   companyName: string;
   city: string;

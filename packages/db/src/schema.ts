@@ -16,8 +16,18 @@ export const remoteWorkPolicies = pgTable("remote_work_policies", {
   labelFr: text("label_fr").notNull(),
 }).enableRLS();
 
+export const rejectionReasons = pgTable("rejection_reasons", {
+  code: text("code").primaryKey(),
+  labelFr: text("label_fr").notNull(),
+}).enableRLS();
+
 /** Tables filled by the migrations (closed lists): they must never be emptied with the application data. */
-export const REFERENCE_TABLE_NAMES: readonly string[] = ["offer_statuses", "contract_types", "remote_work_policies"];
+export const REFERENCE_TABLE_NAMES: readonly string[] = [
+  "offer_statuses",
+  "contract_types",
+  "remote_work_policies",
+  "rejection_reasons",
+];
 
 export const offers = pgTable(
   "offers",
@@ -36,6 +46,8 @@ export const offers = pgTable(
     compensationRawText: text("compensation_raw_text"),
     description: text("description"),
     remoteWorkPolicy: text("remote_work_policy"),
+    rejectionReasonCode: text("rejection_reason_code"),
+    rejectionReasonDetail: text("rejection_reason_detail"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -46,6 +58,11 @@ export const offers = pgTable(
       name: "fk_offers_remote_work_policy",
       columns: [table.remoteWorkPolicy],
       foreignColumns: [remoteWorkPolicies.code],
+    }),
+    foreignKey({
+      name: "fk_offers_rejection_reason_code",
+      columns: [table.rejectionReasonCode],
+      foreignColumns: [rejectionReasons.code],
     }),
     check(
       "ck_offers_yearly_salary_range",
