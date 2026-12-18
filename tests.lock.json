@@ -1,6 +1,7 @@
 {
   "tests/core/criteria/criteriaEvaluator.test.ts": "95d3b8e780500d66ebc031ae9aade1998b2583bcbcd7e9266dc8623383170413",
   "tests/core/offers/offerDeduplicator.test.ts": "7e6d6e8a1cb972700bf6863b27917a08299747a051ee9753b0c526e06de5f428",
+  "tests/core/offers/offerDeduplicatorTermsCompletion.test.ts": "d88e2bf3dfdb76325d1c87d26b113bc3f9085501fff33fb8e16e97d9dd7e8eb8",
   "tests/core/prefilter/titlePrefilter.test.ts": "cf1a62d830e037aee4721192302bd6314287a3ca1ad8950c89af966d9a0bf208",
   "tests/db/migrations/indexNaming.test.ts": "e158311c1e514b4c93289c05ff92e10df33e2eed0d57a71e7a6ce5e340acf5f6",
   "tests/db/migrations/rowLevelSecurity.test.ts": "c406dccbf8b6eb37180092bfc0ad2ef779e27bf8766e703e37e77f1640ef1de4",
