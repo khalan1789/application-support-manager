@@ -14,14 +14,19 @@ export type OfferStatus =
 
 export type ContractType = "permanent" | "fixed_term" | "freelance";
 
+/** Where the work is done; an unknown policy is simply absent. */
+export type RemoteWorkPolicy = "full_remote" | "hybrid" | "on_site";
+
 export type AmountRange = { minimum?: number; maximum?: number };
 
-/** Contract types and compensation are optional: they stay unknown until the offer is qualified. */
+/** Optional details (contract types, compensation, description, remote work): each stays unknown until a source or the qualification provides it. */
 type OfferTerms = {
   contractTypes?: ContractType[];
   yearlySalary?: AmountRange;
   dailyRate?: AmountRange;
   compensationRawText?: string;
+  description?: string;
+  remoteWorkPolicy?: RemoteWorkPolicy;
 };
 
 export type CollectedOffer = OfferTerms & {
@@ -31,8 +36,14 @@ export type CollectedOffer = OfferTerms & {
   channel: OfferChannel;
 };
 
+export type RejectionReasonCode = "excluded_title_keyword";
+
+/** Why an offer was rejected, with an optional detail (e.g. the excluded keyword found in the title). */
+export type RejectionReason = { code: RejectionReasonCode; detail?: string };
+
 export type StoredOffer = OfferTerms & {
   id: string;
+  rejectionReason?: RejectionReason;
   title: string;
   companyName: string;
   city: string;

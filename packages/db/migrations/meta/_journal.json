@@ -8,6 +8,20 @@
       "when": 1797345216959,
       "tag": "0000_glorious_rhodey",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797616185421,
+      "tag": "0001_remote_work_policy_and_description",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797617362804,
+      "tag": "0002_rejection_reasons",
+      "breakpoints": true
     }
   ]
 }
