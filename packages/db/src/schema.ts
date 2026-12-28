@@ -93,6 +93,23 @@ export const offerContractTypes = pgTable(
   ],
 ).enableRLS();
 
+export const sourceRuns = pgTable(
+  "source_runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    sourceName: text("source_name").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }).notNull(),
+    collectedOfferCount: integer("collected_offer_count").notNull(),
+    queuedOfferCount: integer("queued_offer_count").notNull(),
+    autoRejectedOfferCount: integer("auto_rejected_offer_count").notNull(),
+    mergedOfferCount: integer("merged_offer_count").notNull(),
+    errorMessage: text("error_message"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("idx_source_runs_source_name_started_at").on(table.sourceName, table.startedAt)],
+).enableRLS();
+
 export const offerSources = pgTable(
   "offer_sources",
   {
