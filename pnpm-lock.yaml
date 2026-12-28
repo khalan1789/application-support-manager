@@ -225,6 +225,8 @@ importers:
         specifier: ^0.31.11
         version: 0.31.11
 
+  packages/sources: {}
+
   tools/test-lock: {}
 
 packages:

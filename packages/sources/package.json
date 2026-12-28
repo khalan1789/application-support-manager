@@ -1,0 +1,6 @@
+{
+  "name": "@asm/sources",
+  "private": true,
+  "type": "module",
+  "description": "JobSource adapters (one file per source), HTTP client port, page parsers and their helpers."
+}
