@@ -121,14 +121,29 @@ API Recherche d'entreprises (data.gouv, dirigeants) · page équipe du site · H
 
 ## Lots de livraison (chacun : tests validés → code → vert)
 
+**Priorités revues le 28/12/2026** : le MVP n'utilise **aucune clé d'API externe hormis Supabase et Vercel**, et il tourne sur Vercel. Les intégrations qui demandent une autre clé ou un autre compte sont reportées après le MVP.
+
+Lots terminés :
+
 0. Règles & outillage : `git init -b main` (crée le dépôt, branche `main`), pnpm via `corepack pnpm` (rien d'installé globalement), `CLAUDE.md`, `docs/RULES.md`, ESLint (nommage), verrou des tests (hook + CI), sous-agents `.claude/agents/`. Les tests de l'outil de verrou sont écrits en premier et soumis à ta validation avant d'écrire son code.
-1. Socle : monorepo, CI, Supabase + Drizzle, domaine `core` (dédup, pré-filtre, critères).
-2. Sources API (France Travail, Adzuna, Remote OK) + worker + cron GitHub Actions.
-3. Scraping non connecté (WTTJ, APEC, Free-Work, Hellowork), puis essai LinkedIn/Indeed.
-4. Alertes Gmail (OAuth lecture seule, parseurs par expéditeur).
-5. API + front (auth, tableau de bord, profil + assistant, file, fiche offre, rejetées, critères, sources).
-6. Skills Claude Code `/qualifier`, `/contacts`, `/brouillon` (file `generation_requests`) + écrans contacts, pipeline, à relancer ; détection des réponses Gmail.
-7. Distribution : README d'installation pas à pas, boutons « Deploy » (Vercel, Supabase), script `corepack pnpm setup` (clés, migrations, secrets GitHub).
+1. Socle : monorepo, CI, Drizzle, domaine `core` (dédup, pré-filtre, critères), pipeline de collecte et journal `source_runs`.
+
+MVP, dans l'ordre :
+
+2. Worker (`apps/worker`, composition root, `--dry-run`) + paquet `packages/sources` (client HTTP injecté, délais, robots.txt) + adaptateur **Remote OK**.
+3. Mise en place **Supabase** (migrations, RLS) + cron GitHub Actions `collect.yml` vers Supabase.
+4. Domaine : table `sources`, critères en base, score par règles, actions sur une offre (valider, rejeter avec motif, mettre de côté, repêcher).
+5. API Hono + front React sur **Vercel** avec **Supabase Auth** : d'abord la file de vérification et les sources.
+6. Sources ATS publiques (Lever, Greenhouse…) + scraping non connecté (WTTJ, APEC, Free-Work, Hellowork), puis essai LinkedIn/Indeed.
+7. Reste du domaine et du front : candidatures et pipeline, à relancer, profil et CV, entreprises et contacts saisis à la main, file `generation_requests`, modèles de texte immédiats, tableau de bord, fiche offre, rejetées, critères.
+8. Claude Code (abonnement) : CLI `apps/cli`, skills `/qualifier` et `/contacts` (API Recherche d'entreprises, page équipe, email deviné, lien LinkedIn).
+
+Après le MVP (clé ou compte externe requis) :
+
+- Sources API France Travail (accès à demander) et Adzuna (clé développeur).
+- Gmail : alertes (OAuth lecture seule, parseurs par expéditeur), brouillons `/brouillon`, détection des réponses.
+- Hunter (format d'email).
+- Distribution : README d'installation pas à pas, boutons « Deploy » (Vercel, Supabase), script `corepack pnpm setup` (clés, migrations, secrets GitHub).
 
 ## Vérification
 
